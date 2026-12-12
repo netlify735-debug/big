@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetik Kosmik Observatorya v2.0</title>
+  <style>
+    :root {
+      --bg-1: #060714;
+      --bg-2: #121638;
+      --accent: #7c5cff;
+      --accent-2: #00f5d4;
+      --text: #f4f6ff;
+      --muted: #9aa3c7;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.14);
+      --danger: #ff4d6d;
+      --ok: #2ec4b6;
+    }
+
+    body[data-theme="neon"] {
+      --bg-1: #090414;
+      --bg-2: #24083b;
+      --accent: #ff2a85;
+      --accent-2: #00e5ff;
+    }
+
+    body[data-theme="solar"] {
+      --bg-1: #160904;
+      --bg-2: #3b1708;
+      --accent: #ff8c00;
+      --accent-2: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, var(--bg-2), var(--bg-1) 72%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4.5rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0.85rem;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.95rem 1.35rem;
+      border-radius: 20px;
+      background: rgba(10, 12, 28, 0.72);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .orb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 18px var(--accent-2);
+      animation: pulse 2.2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.92); }
+      to { transform: scale(1.22); }
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-switcher {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent-2);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active, button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #070812;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.8rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, #ffffff, var(--accent-2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 1.6rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      padding: 1.1rem 1.25rem;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    section.block {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .section-head h2 {
+      font-size: 1.65rem;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .card {
+      position: relative;
+      padding: 1.5rem;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 70%);
+      left: var(--mx, -140px);
+      top: var(--my, -140px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--accent-2);
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--accent-2);
+    }
+
+    /* Filtr va qidiruv */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 220px;
+      padding: 0.62rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-2);
+    }
+
+    /* Mini o'yin */
+    .panel {
+      padding: 1.6rem;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .hud-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .hud-metrics span strong {
+      color: var(--accent-2);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 320px;
+      display: block;
+      border-radius: 18px;
+      background: rgba(4, 5, 14, 0.75);
+      border: 1px solid var(--border);
+      cursor: crosshair;
+    }
+
+    /* Sintezator */
+    .synth-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .synth-top label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    select {
+      background: #11152b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+    }
+
+    .notes {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .note-btn {
+      padding: 0.8rem 1.2rem;
+      border-radius: 14px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      max-width: 560px;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 24px;
+      background: #10142a;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .modal h3 {
+      font-size: 1.4rem;
+    }
+
+    .modal p {
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+
+    .modal-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.88rem;
+    }
+
+    .modal-meta div {
+      padding: 0.7rem 0.9rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body data-theme="cosmos">
+  <canvas id="starfield"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="orb"></span>
+        <span>KINETIK OBSERVATORYA v2.0</span>
+      </div>
+
+      <nav aria-label="Bo'limlar">
+        <a href="#catalog">Katalog</a>
+        <a href="#game">Yulduz O‘yini</a>
+        <a href="#synth">Sintezator</a>
+      </nav>
+
+      <div class="theme-switcher" role="group" aria-label="Mavzu tanlash">
+        <button class="active" data-set-theme="cosmos">Kosmos</button>
+        <button data-set-theme="neon">Kiber-Neon</button>
+        <button data-set-theme="solar">Quyosh Shamoli</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Kengaytirilgan Interaktiv Kosmik Platforma</h1>
+      <p>
+        Yagona HTML fayl ichida koinot ob’ektlari katalogini o‘rganing, uchayotgan yulduzlarni
+        tutib rekord o‘rnating va Web Audio sintezatori bilan kosmik ohanglar yarating.
+      </p>
+    </section>
+
+    <section class="stats-bar" aria-label="Jonli ko'rsatkichlar">
+      <div class="stat-card">
+        <div class="stat-label">Katalogdagi Ob’ektlar</div>
+        <div class="stat-val" id="statObjects">6 ta</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Eng Yuqori O‘yin Balli</div>
+        <div class="stat-val" id="statBest">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Faol Mavzu</div>
+        <div class="stat-val" id="statTheme">Kosmos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kursor Tezligi</div>
+        <div class="stat-val" id="statSpeed">0 px/s</div>
+      </div>
+    </section>
+
+    <section id="catalog" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Koinot Ob’ektlari Katalogi</h2>
+          <p>Turini tanlang, qidiring va batafsil ma’lumot oynasini ochish uchun kartochkani bosing.</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="filter-group" role="group" aria-label="Tur bo'yicha filtr">
+          <button class="active" data-filter="all">Barchasi</button>
+          <button data-filter="Sayyora">Sayyoralar</button>
+          <button data-filter="Tumanlik">Tumanliklar</button>
+          <button data-filter="Ekstremal">Ekstremal</button>
+        </div>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Masalan: Saturn, Tumanlik, Qora tuynuk..."
+          aria-label="Ob'ekt qidirish"
+        />
+      </div>
+
+      <div id="catalogGrid" class="grid-3"></div>
+    </section>
+
+    <section id="game" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Yulduz Tutish Mini-O‘yini</h2>
+          <p>20 soniya ichida yorqin yulduzlarni bosing — kichik yulduzlar ko‘proq ball beradi.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="hud">
+          <div class="hud-metrics">
+            <span>Ball: <strong id="scoreVal">0</strong></span>
+            <span>Vaqt: <strong id="timeVal">20s</strong></span>
+            <span>Rekord: <strong id="bestVal">0</strong></span>
+          </div>
+          <div>
+            <button id="startGameBtn" class="primary">O‘yinni Boshlash</button>
+          </div>
+        </div>
+        <canvas id="gameCanvas"></canvas>
+      </div>
+    </section>
+
+    <section id="synth" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Orbital Tovush Sintezatori</h2>
+          <p>To‘lqin shaklini tanlang, alohida notalarni chaling yoki butun kosmik akkordni eshiting.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="synth-top">
+          <label>
+            To‘lqin turi:
+            <select id="waveType">
+              <option value="sine">Sine (Yumshoq)</option>
+              <option value="triangle">Triangle (Kosmik)</option>
+              <option value="sawtooth">Sawtooth (Sintetik)</option>
+            </select>
+          </label>
+          <button id="chordBtn" class="primary">Kosmik Akkord Chalish</button>
+        </div>
+
+        <div class="notes">
+          <button class="note-btn" data-freq="220">A3 · 220 Hz</button>
+          <button class="note-btn" data-freq="277.18">C#4 · 277 Hz</button>
+          <button class="note-btn" data-freq="329.63">E4 · 330 Hz</button>
+          <button class="note-btn" data-freq="440">A4 · 440 Hz</button>
+          <button class="note-btn" data-freq="554.37">C#5 · 554 Hz</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Kinetik Kosmik Observatorya v2.0 · Barcha kod (HTML + CSS + JS) yagona faylda · 2026
+    </footer>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-top">
+        <span class="badge" id="modalBadge">TURI</span>
+        <button id="closeModalBtn">Yopish ✕</button>
+      </div>
+      <h3 id="modalTitle">Ob’ekt nomi</h3>
+      <p id="modalDesc"></p>
+      <div class="modal-meta">
+        <div><strong>Masofa:</strong> <span id="modalDist"></span></div>
+        <div><strong>Xususiyat:</strong> <span id="modalFeat"></span></div>
+      </div>
+      <button id="modalSoundBtn" class="primary">Ushbu Ob’ekt Chastotasini Eshitish</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Katalog ma'lumotlari
+    const objectsData = [
+      {
+        id: 1,
+        name: "Saturn",
+        type: "Sayyora",
+        shortDesc: "Muz va tosh bo‘laklaridan tashkil topgan ulkan halqali gaz giganti.",
+        fullDesc: "Saturn Quyosh sistemasidagi eng mashhur halqalar tizimiga ega. Uning zichligi suvdan ham past bo‘lib, yo‘ldoshlari orasida metan ko‘llariga ega Titan alohida ajralib turadi.",
+        distance: "1.2 mlrd km (o‘rtacha)",
+        feature: "80+ tasdiqlangan yo‘ldosh",
+        freq: 220
+      },
+      {
+        id: 2,
+        name: "Orion Tumanligi (M42)",
+        type: "Tumanlik",
+        shortDesc: "Yangi yulduzlar tug‘iladigan yorqin gaz va chang buluti.",
+        fullDesc: "Orion yulduz turkumidagi M42 tumanligi oddiy ko‘z yoki oddiy durbin bilan ham ko‘rinadigan eng yaqin yulduz shakllanish mintaqalaridan biridir.",
+        distance: "~1 344 yorug‘lik yili",
+        feature: "Yosh yulduzlar beshigi",
+        freq: 277.18
+      },
+      {
+        id: 3,
+        name: "TON 618",
+        type: "Ekstremal",
+        shortDesc: "O‘ta massiv kvazar markazidagi eng yirik qora tuynuklardan biri.",
+        fullDesc: "TON 618 markazidagi qora tuynuk massasi Quyosh massasidan o‘nlab milliard marta katta bo‘lib, atrofidagi modda ishqalanishi natijasida ulkan energiya nurlantiradi.",
+        distance: "~10.4 mlrd yorug‘lik yili",
+        feature: "O‘ta massiv kvazar",
+        freq: 329.63
+      },
+      {
+        id: 4,
+        name: "Neptun",
+        type: "Sayyora",
+        shortDesc: "Eng kuchli shamollar esadigan chuqur ko‘k rangli muz giganti.",
+        fullDesc: "Neptun atmosferasidagi metan qizil nurni yutib, sayyoraga boy ko‘k tus beradi. Unda soatiga 2 000 km dan oshadigan kuchli atmosfera oqimlari kuzatiladi.",
+        distance: "4.5 mlrd km (o‘rtacha)",
+        feature: "Tovushdan tez shamollar",
+        freq: 440
+      },
+      {
+        id: 5,
+        name: "Qisqichbaqa Tumanligi (M1)",
+        type: "Tumanlik",
+        shortDesc: "1054-yilda kuzatilgan o‘ta yangi yulduz portlashi qoldig‘i.",
+        fullDesc: "Markazida sekundiga 30 marta aylanuvchi pulsar joylashgan. Tumanlik kengayishda davom etib, yuqori energiyali nurlanish manbai bo‘lib xizmat qiladi.",
+        distance: "~6 500 yorug‘lik yili",
+        feature: "Markazida pulsar mavjud",
+        freq: 554.37
+      },
+      {
+        id: 6,
+        name: "Magnetar SGR 1806-20",
+        type: "Ekstremal",
+        shortDesc: "Favqulodda kuchli magnit maydonga ega neytron yulduz.",
+        fullDesc: "Magnetarlar magnit maydoni Yer magnit maydonidan trillionlab marta kuchliroq bo‘lib, vaqti-vaqti bilan kuchli gamma va rentgen chaqnashlarini hosil qiladi.",
+        distance: "~50 000 yorug‘lik yili",
+        feature: "Ekstremal magnit maydon",
+        freq: 659.25
+      }
+    ];
+
+    // 2. Mavzu almashtirish
+    const themeNames = {
+      cosmos: "Kosmos",
+      neon: "Kiber-Neon",
+      solar: "Quyosh Shamoli"
+    };
+    const themeButtons = document.querySelectorAll("[data-set-theme]");
+    const statTheme = document.getElementById("statTheme");
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const theme = btn.getAttribute("data-set-theme");
+        document.body.setAttribute("data-theme", theme);
+        statTheme.textContent = themeNames[theme] || theme;
+        themeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // 3. Katalog render, filtr va qidiruv + 3D tilt
+    const catalogGrid = document.getElementById("catalogGrid");
+    const filterButtons = document.querySelectorAll("[data-filter]");
+    const searchInput = document.getElementById("searchInput");
+    const statObjects = document.getElementById("statObjects");
+    let activeFilter = "all";
+
+    function attachTilt(card) {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y / rect.height) - 0.5) * -12;
+        const rotateY = ((x / rect.width) - 0.5) * 12;
+        card.style.transform = `perspective(750px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "perspective(750px) rotateX(0deg) rotateY(0deg) scale(1)";
+      });
+    }
+
+    function renderCatalog() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = objectsData.filter((item) => {
+        const matchType = activeFilter === "all" || item.type === activeFilter;
+        const matchQuery =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.type.toLowerCase().includes(q) ||
+          item.shortDesc.toLowerCase().includes(q);
+        return matchType && matchQuery;
+      });
+
+      statObjects.textContent = `${filtered.length} ta`;
+      catalogGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        catalogGrid.innerHTML = `<div class="panel"><p>Mos ob’ekt topilmadi. Boshqa so‘z bilan qidiring.</p></div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.innerHTML = `
+          <span class="badge">${item.type.toUpperCase()}</span>
+          <h3>${item.name}</h3>
+          <p>${item.shortDesc}</p>
+          <div class="card-footer">
+            <span>${item.distance}</span>
+            <span>Batafsil →</span>
+          </div>
+        `;
+        card.addEventListener("click", () => openModal(item));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openModal(item);
+          }
+        });
+        attachTilt(card);
+        catalogGrid.appendChild(card);
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter");
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCatalog();
+      });
+    });
+
+    searchInput.addEventListener("input", renderCatalog);
+    renderCatalog();
+
+    // 4. Modal oyna
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalSoundBtn = document.getElementById("modalSoundBtn");
+    let currentModalFreq = 440;
+
+    function openModal(item) {
+      document.getElementById("modalBadge").textContent = item.type.toUpperCase();
+      document.getElementById("modalTitle").textContent = item.name;
+      document.getElementById("modalDesc").textContent = item.fullDesc;
+      document.getElementById("modalDist").textContent = item.distance;
+      document.getElementById("modalFeat").textContent = item.feature;
+      currentModalFreq = item.freq;
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // 5. Fon yulduzlari + kursor tezligi
+    const starCanvas = document.getElementById("starfield");
+    const sctx = starCanvas.getContext("2d");
+    const statSpeed = document.getElementById("statSpeed");
+    let stars = [];
+    let pointer = { x: 0.5, y: 0.5 };
+    let lastMove = { x: null, y: null, t: null };
+
+    function resizeStarCanvas() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      const count = Math.min(200, Math.floor((starCanvas.width * starCanvas.height) / 8500));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        depth: Math.random() * 1.6 + 0.3,
+        alpha: Math.random() * 0.75 + 0.2
+      }));
+    }
+
+    window.addEventListener("resize", resizeStarCanvas);
+    window.addEventListener("pointermove", (e) => {
+      const now = performance.now();
+      if (lastMove.t !== null) {
+        const dt = Math.max(16, now - lastMove.t);
+        const dist = Math.hypot(e.clientX - lastMove.x, e.clientY - lastMove.y);
+        const speed = Math.round((dist / dt) * 1000);
+        statSpeed.textContent = `${speed} px/s`;
+      }
+      lastMove = { x: e.clientX, y: e.clientY, t: now };
+      pointer.x = e.clientX / window.innerWidth;
+      pointer.y = e.clientY / window.innerHeight;
+    });
+
+    function drawStarfield() {
+      sctx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      const offsetX = (pointer.x - 0.5) * 30;
+      const offsetY = (pointer.y - 0.5) * 30;
+
+      for (const s of stars) {
+        const px = (s.x + offsetX * s.depth + starCanvas.width) % starCanvas.width;
+        const py = (s.y + offsetY * s.depth + starCanvas.height) % starCanvas.height;
+        sctx.beginPath();
+        sctx.arc(px, py, s.r, 0, Math.PI * 2);
+        sctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        sctx.fill();
+      }
+      requestAnimationFrame(drawStarfield);
+    }
+
+    resizeStarCanvas();
+    drawStarfield();
+
+    // 6. Web Audio API sintezatori
+    let audioCtx = null;
+    const waveSelect = document.getElementById("waveType");
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.75, peak = 0.16) {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = waveSelect.value;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    document.querySelectorAll(".note-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playTone(parseFloat(btn.getAttribute("data-freq")));
+      });
+    });
+
+    document.getElementById("chordBtn").addEventListener("click", () => {
+      [220, 277.18, 329.63, 440].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 1.1, 0.1), idx * 90);
+      });
+    });
+
+    modalSoundBtn.addEventListener("click", () => {
+      playTone(currentModalFreq, 0.9, 0.16);
+    });
+
+    // 7. Yulduz tutish mini-o'yini
+    const gameCanvas = document.getElementById("gameCanvas");
+    const gctx = gameCanvas.getContext("2d");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const scoreVal = document.getElementById("scoreVal");
+    const timeVal = document.getElementById("timeVal");
+    const bestVal = document.getElementById("bestVal");
+    const statBest = document.getElementById("statBest");
+
+    let bestScore = Number(localStorage.getItem("cosmicBestScore") || 0);
+    bestVal.textContent = bestScore;
+    statBest.textContent = bestScore;
+
+    let gameActive = false;
+    let score = 0;
+    let timeLeft = 20;
+    let targets = [];
+    let timerInterval = null;
+
+    function resizeGameCanvas() {
+      const rect = gameCanvas.getBoundingClientRect();
+      gameCanvas.width = Math.max(300, Math.floor(rect.width));
+      gameCanvas.height = Math.max(220, Math.floor(rect.height));
+    }
+
+    window.addEventListener("resize", resizeGameCanvas);
+    resizeGameCanvas();
+
+    function spawnTarget() {
+      const radius = Math.floor(Math.random() * 14) + 12;
+      targets.push({
+        x: Math.random() * (gameCanvas.width - radius * 2) + radius,
+        y: Math.random() * (gameCanvas.height - radius * 2) + radius,
+        vx: (Math.random() - 0.5) * 2.6,
+        vy: (Math.random() - 0.5) * 2.6,
+        r: radius,
+        pts: radius < 18 ? 25 : 10
+      });
+    }
+
+    function startGame() {
+      resizeGameCanvas();
+      score = 0;
+      timeLeft = 20;
+      gameActive = true;
+      targets = [];
+      scoreVal.textContent = score;
+      timeVal.textContent = `${timeLeft}s`;
+      startGameBtn.disabled = true;
+
+      for (let i = 0; i < 6; i++) spawnTarget();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        timeVal.textContent = `${timeLeft}s`;
+        if (gameActive && targets.length < 7) spawnTarget();
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      gameActive = false;
+      clearInterval(timerInterval);
+      startGameBtn.disabled = false;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("cosmicBestScore", String(bestScore));
+        bestVal.textContent = bestScore;
+        statBest.textContent = bestScore;
+      }
+    }
+
+    gameCanvas.addEventListener("pointerdown", (e) => {
+      if (!gameActive) return;
+      const rect = gameCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const t = targets[i];
+        const dist = Math.hypot(px - t.x, py - t.y);
+        if (dist <= t.r + 6) {
+          score += t.pts;
+          scoreVal.textContent = score;
+          playTone(t.pts > 15 ? 554.37 : 329.63, 0.22, 0.12);
+          targets.splice(i, 1);
+          spawnTarget();
+          break;
+        }
+      }
+    });
+
+    function loopGame() {
+      gctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+      if (!gameActive) {
+        gctx.fillStyle = "rgba(244, 246, 255, 0.72)";
+        gctx.font = "600 16px Inter, system-ui, sans-serif";
+        gctx.textAlign = "center";
+        gctx.fillText(
+          "«O‘yinni Boshlash» tugmasini bosing va yulduzlarni tuting",
+          gameCanvas.width / 2,
+          gameCanvas.height / 2
+        );
+      } else {
+        for (const t of targets) {
+          t.x += t.vx;
+          t.y += t.vy;
+          if (t.x < t.r || t.x > gameCanvas.width - t.r) t.vx *= -1;
+          if (t.y < t.r || t.y > gameCanvas.height - t.r) t.vy *= -1;
+
+          gctx.beginPath();
+          gctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+          gctx.fillStyle = t.pts > 15 ? "#00f5d4" : "#ffd166";
+          gctx.shadowColor = t.pts > 15 ? "#00f5d4" : "#ffd166";
+          gctx.shadowBlur = 14;
+          gctx.fill();
+          gctx.shadowBlur = 0;
+        }
+      }
+
+      requestAnimationFrame(loopGame);
+    }
+
+    startGameBtn.addEventListener("click", startGame);
+    loopGame();
+  </script>
+</body>
+</html>
